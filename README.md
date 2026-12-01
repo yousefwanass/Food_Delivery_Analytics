@@ -10,11 +10,11 @@ An end-to-end analytics project on a synthetic food-delivery business across **1
 
 | Executive Dashboard | Customer Insights |
 |---|---|
-| ![Executive](docs/screenshots/01_executive_dashboard.png) | ![Customers](docs/screenshots/02_customer_insights.png) |
+| ![Executive](snapshots/01_executive_dashboard.png) | ![Customers](snapshots/02_customer_insights.png) |
 
 | Restaurant Performance | Driver Performance |
 |---|---|
-| ![Restaurants](docs/screenshots/03_restaurant_performance.png) | ![Drivers](docs/screenshots/04_driver_performance.png) |
+| ![Restaurants](snapshots/03_restaurant_performance.png) | ![Drivers](snapshots/04_driver_performance.png) |
 
 ---
 
@@ -48,7 +48,7 @@ Food_Delivery_Analytics
 ├── data/raw/                  # Generated CSVs
 ├── excel/                     # analysis_results.xlsx
 ├── powerbi/                   # Food_Delivery_Analytics.pbix
-├── docs/screenshots/          # Dashboard screenshots
+├── snapshots/          # Dashboard screenshots
 └── README.md
 ```
 
