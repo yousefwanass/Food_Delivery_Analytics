@@ -1,61 +1,54 @@
 # 🍔 Food Delivery Analytics
 
-An End-to-End Data Analytics project that analyzes food delivery operations using SQL Server, Python, Excel, and Power BI.
+An end-to-end analytics project on a synthetic food-delivery business across **10 Egyptian cities**: SQL Server database → Python data generation & fixes → SQL analysis → Excel report → a 4-page Power BI dashboard driven by a clean semantic model and custom DAX/HTML visuals.
+
+> All data is **synthetic**, generated for portfolio / self-study purposes.
 
 ---
 
-## 📌 Project Overview
+## 📊 Dashboard Preview
 
-This project demonstrates the complete data analytics workflow, from database design to interactive dashboards.
+| Executive Dashboard | Customer Insights |
+|---|---|
+| ![Executive](docs/screenshots/01_executive_dashboard.png) | ![Customers](docs/screenshots/02_customer_insights.png) |
 
-The project includes:
-
-- Database Design
-- Data Generation
-- SQL Business Queries
-- Python Data Analysis
-- Excel Reporting
-- Power BI Dashboards
+| Restaurant Performance | Driver Performance |
+|---|---|
+| ![Restaurants](docs/screenshots/03_restaurant_performance.png) | ![Drivers](docs/screenshots/04_driver_performance.png) |
 
 ---
 
-## 🛠️ Technologies Used
+## 📌 Project at a Glance
 
-- SQL Server
-- Python
-- Pandas
-- Faker
-- Excel
-- Power BI
-- Git
-- GitHub
+| Metric | Value |
+|---|---|
+| Customers | 3,000 |
+| Restaurants | 141 (8 cuisines, 10 cities) |
+| Drivers | 400 |
+| Orders | ~88K (92% delivered) |
+| Revenue | ~EGP 44.9M |
+
+---
+
+## 🛠️ Tech Stack
+
+SQL Server · Python (pandas, numpy, pyodbc, Faker) · Excel · Power BI (DAX, semantic modeling) · Git/GitHub
 
 ---
 
 ## 📂 Project Structure
 
 ```
-Food-Delivery-Analytics
-│
-├── Database
-│   ├── Create_Tables.sql
-│   ├── Insert_Data.sql
-│   └── Business_Queries.sql
-│
-├── Python
-│   ├── analysis.py
-│   ├── requirements.txt
-│   └── analysis_results.xlsx
-│
-├── Excel
-│   └── Food_Delivery_Analytics.xlsx
-│
-├── PowerBI
-│   └── Food_Delivery_Analytics.pbix
-│
-├── Documentation
-│   └── Project_Report.pdf
-│
+Food_Delivery_Analytics
+├── database/                  # Schema: tables, constraints, indexes
+├── sql/                       # Business analysis queries (revenue, customers, restaurants, drivers, menu)
+├── python/
+│   ├── data_generation/       # Synthetic data generators + data-fix scripts
+│   └── analysis/              # KPI analysis, validation, export to Excel
+├── data/raw/                  # Generated CSVs
+├── excel/                     # analysis_results.xlsx
+├── powerbi/                   # Food_Delivery_Analytics.pbix
+├── docs/screenshots/          # Dashboard screenshots
 └── README.md
 ```
 
@@ -63,173 +56,70 @@ Food-Delivery-Analytics
 
 ## 🗄️ Database
 
-The project contains the following tables:
-
-- Customers
-- Restaurants
-- Drivers
-- Orders
-- Order_Items
-- Menu_Items
-- Payments
-- Reviews
-
-The database was designed using proper primary keys, foreign keys, and relationships.
+8 tables with primary/foreign keys: `Customers`, `Restaurants`, `Drivers`, `Orders`, `Order_Items`, `Menu_Items`, `Payments`, `Reviews`.
 
 ---
 
-## 📊 SQL Analysis
+## 🔧 Data Quality Fixes (Round 2)
 
-Business questions answered using SQL include:
+While validating the Power BI slicers, the data itself turned out to have gaps. Fixed at the source (SQL Server), not with DAX workarounds:
 
-- Total Revenue
-- Total Orders
-- Top Restaurants
-- Revenue by City
-- Customer Analysis
-- Driver Performance
-- Order Status Analysis
-- Payment Method Analysis
-- Restaurant Ratings
-- Monthly Trends
+1. **Missing cities** – Assiut, Ismailia, Mansoura and Minya had customers and drivers but **no restaurants or orders**. → `fix_missing_city_data.py` added restaurants, menu items, orders, order items, payments and reviews for them.
+2. **Unbalanced cuisines** – the same script added restaurants so every city covers all cuisines.
+3. **Restaurants with zero orders** – the 65 cuisine-gap restaurants had no orders. → `fix_missing_city_data2.py` generated their orders.
+
+Safety model for both scripts: append-only, IDs continue from `MAX(id)+1`, single transaction, `DRY_RUN` preview, and a referential-integrity check at the end (0 orphans, 0 duplicate IDs).
 
 ---
 
-## 🐍 Python Analysis
+## 🧩 Power BI Semantic Model
 
-Python was used to:
-
-- Connect to SQL Server
-- Load data using Pandas
-- Clean and validate the data
-- Check missing values
-- Detect duplicates
-- Calculate KPIs
-- Export results to Excel
-
-KPIs include:
-
-- Total Revenue
-- Total Orders
-- Total Customers
-- Total Restaurants
-- Total Drivers
-- Average Order Value
-- Average Restaurant Rating
-- Average Driver Rating
+- Star-schema style model with a dedicated `_Measures` table.
+- Resolved a **relationship ambiguity** between `Orders` and `Restaurants` (two paths; Power BI had silently deactivated one) so every slicer filters every visual on its page.
+- Calculated columns: `restaurant_display_name` (disambiguates duplicate names), `order_month`, `signup_year`, `signup_month`.
+- Core measures: Total Revenue, Total Orders, Total Customers/Restaurants/Drivers, Average Order Value, Average Restaurant/Driver Rating, Orders Delivered/Cancelled, Revenue Growth %, Average Delivery Time.
+- ~22 **HTML-string measures** rendered with the HTML Content visual (KPI cards, Top-N bars, donut and line/area charts built with inline CSS/SVG) for a fully custom, dynamic look.
 
 ---
 
-## 📈 Excel Dashboard
+## 📉 Dashboard Pages
 
-The Excel report includes:
+**Executive Dashboard** – KPIs, monthly revenue trend, Top 5 cities, Top 8 restaurants, orders by status, revenue by payment method.
 
-- KPI Cards
-- Pivot Tables
-- Charts
-- Business Summary
+**Customer Insights** – sign-up trend, customers by city, gender split, top customers.
 
----
+**Restaurant Performance** – orders & revenue by cuisine, rating by city, top restaurants, restaurant map.
 
-## 📉 Power BI Dashboard
+**Driver Performance** – delivery time by city, driver status, vehicle types, top drivers, drivers per city.
 
-The Power BI report contains four interactive pages:
-
-### Executive Dashboard
-
-- Revenue Overview
-- Orders Overview
-- Revenue Trend
-- Revenue by City
-- Payment Analysis
-
-### Customer Insights
-
-- Customer Demographics
-- Gender Distribution
-- Customer Growth
-- Top Customers
-
-### Restaurant Performance
-
-- Restaurant Revenue
-- Top Restaurants
-- Cuisine Analysis
-- Restaurant Ratings
-
-### Driver Performance
-
-- Driver Ratings
-- Delivery Time
-- Driver Status
-- Vehicle Type Analysis
+Slicers (city, year, payment method, status, gender, vehicle type…) are page-specific and cross-filter through the data model.
 
 ---
 
 ## 🚀 How to Run
 
-### SQL
-
-Run the SQL scripts in the following order:
-
-1. Create_Tables.sql
-2. Insert_Data.sql
-3. Business_Queries.sql
-
-### Python
-
-Install the required packages:
+1. Run `database/01_create_tables.sql` → `02_create_constraints.sql` → `03_create_indexes.sql` in SQL Server.
+2. Load the data: `python/data_generation/load_to_sql.py` (set your server/database inside the script).
+3. *(Optional)* run the fix scripts with `DRY_RUN = True` first, then `False`.
+4. Run `sql/*.sql` for business queries and `python/analysis/analysis.py` for KPIs.
+5. Open `powerbi/Food_Delivery_Analytics.pbix` and refresh the SQL Server connection.
 
 ```bash
-pip install -r requirements.txt
+pip install pandas numpy pyodbc faker openpyxl
 ```
-
-Run:
-
-```bash
-python analysis.py
-```
-
-### Power BI
-
-Open:
-
-```
-Food_Delivery_Analytics.pbix
-```
-
-Refresh the SQL Server connection if required.
 
 ---
 
 ## 📚 Skills Demonstrated
 
-- SQL
-- Database Design
-- Data Modeling
-- Python
-- Pandas
-- Data Cleaning
-- Data Analysis
-- Excel
-- Power BI
-- Dashboard Design
-- Data Visualization
+SQL · Database Design · Data Modeling (relationships, star schema) · DAX · Python · Data Cleaning & Validation · Dashboard Design · Data Storytelling
 
 ---
 
 ## 👨‍💻 Author
 
-**Yousef Wanass**
+**Yousef Wanass** – Junior Data Analyst
 
-Junior Data Analyst
-
-GitHub:
-https://github.com/yousefwanass
-
-LinkedIn:
-((https://www.linkedin.com/in/yousef-wanas-368556311/))
-
----
+[GitHub](https://github.com/yousefwanass) · [LinkedIn](https://www.linkedin.com/in/yousef-wanas-368556311/)
 
 ⭐ If you found this project useful, feel free to star the repository.
